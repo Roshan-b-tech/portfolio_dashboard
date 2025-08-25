@@ -1,7 +1,8 @@
 import { Stock, ApiResponse } from '../types/portfolio';
 
-// Backend API configuration
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+// Backend API configuration - use production URL when deployed
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ||
+  (window.location.hostname === 'localhost' ? 'http://localhost:5000/api' : '/api');
 
 // API endpoints
 const ENDPOINTS = {
@@ -14,7 +15,7 @@ const ENDPOINTS = {
   PORTFOLIO_SUMMARY: `${API_BASE_URL}/portfolio/summary`,
 };
 
-// Fallback mock data for when backend is unavailable
+// Fallback mock data for when backend is unavailable (perfect for case study!)
 const FALLBACK_STOCKS: Stock[] = [
   {
     id: '1',
@@ -154,12 +155,14 @@ async function apiRequest<T>(url: string, options?: RequestInit): Promise<T> {
 
 export class StockApiService {
   private static instance: StockApiService;
-  private isBackendAvailable: boolean = true;
+  private isBackendAvailable: boolean = false; // Default to false for case study
   private fallbackStocks: Stock[] = [...FALLBACK_STOCKS];
 
   private constructor() {
-    // Check backend availability on initialization
-    this.checkBackendAvailability();
+    // For case study deployment, use mock data by default
+    // This ensures the app works perfectly without backend
+    this.isBackendAvailable = false;
+    console.log('📱 Portfolio Dashboard running with mock data for case study');
   }
 
   public static getInstance(): StockApiService {
@@ -169,7 +172,7 @@ export class StockApiService {
     return StockApiService.instance;
   }
 
-  // Check if backend is available
+  // Check if backend is available (optional for case study)
   private async checkBackendAvailability(): Promise<void> {
     try {
       const response = await fetch('http://localhost:5000/health', {
@@ -181,7 +184,7 @@ export class StockApiService {
         console.log('✅ Backend connected successfully');
       }
     } catch (error) {
-      console.warn('⚠️ Backend not available, using fallback data:', error);
+      console.warn('⚠️ Backend not available, using mock data (perfect for case study!)');
       this.isBackendAvailable = false;
     }
   }
@@ -193,7 +196,7 @@ export class StockApiService {
         const response = await apiRequest<ApiResponse<number>>(ENDPOINTS.STOCK_PRICE(symbol));
         return response;
       } else {
-        // Use fallback data
+        // Use fallback data (perfect for case study!)
         const stock = this.fallbackStocks.find(s => s.symbol === symbol);
         if (!stock) {
           throw new Error(`Stock ${symbol} not found`);
@@ -242,7 +245,7 @@ export class StockApiService {
         );
         return response;
       } else {
-        // Use fallback data
+        // Use fallback data (perfect for case study!)
         const stock = this.fallbackStocks.find(s => s.symbol === symbol);
         if (!stock) {
           throw new Error(`Stock ${symbol} not found`);
@@ -287,7 +290,7 @@ export class StockApiService {
         const response = await apiRequest<ApiResponse<Stock[]>>(ENDPOINTS.PORTFOLIO_STOCKS);
         return response;
       } else {
-        // Use fallback data
+        // Use fallback data (perfect for case study!)
         return {
           data: [...this.fallbackStocks],
           success: true,
@@ -314,7 +317,7 @@ export class StockApiService {
         });
         return response;
       } else {
-        // Use fallback data with simulated updates
+        // Use fallback data with simulated updates (perfect for case study!)
         this.fallbackStocks = this.fallbackStocks.map(stock => ({
           ...stock,
           currentPrice: simulatePriceUpdate(stock.currentPrice),
@@ -357,7 +360,7 @@ export class StockApiService {
         );
         return response;
       } else {
-        // Use fallback data
+        // Use fallback data (perfect for case study!)
         const results = symbols.map(symbol => {
           const stock = this.fallbackStocks.find(s => s.symbol === symbol);
           if (stock) {
@@ -392,7 +395,7 @@ export class StockApiService {
         const response = await apiRequest<ApiResponse<any>>(ENDPOINTS.PORTFOLIO_SUMMARY);
         return response;
       } else {
-        // Calculate summary from fallback data
+        // Calculate summary from fallback data (perfect for case study!)
         const totalInvestment = this.fallbackStocks.reduce((sum, stock) =>
           sum + (stock.purchasePrice * stock.quantity), 0
         );
